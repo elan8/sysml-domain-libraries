@@ -4,7 +4,12 @@
 
 This repository provides reusable SysML v2 **vocabulary** for things in the system:
 - `generic/` — cross-domain foundation 
-- `technical/` — business-agnostic technical capabilities (software, electronics, mechanical).
+- `technical/` — business-agnostic technical capabilities, including software, electronics,
+  mechanics, scalar control, thermal networks and magnetics.
+
+The [Modelica bindings](modelica/README.md) connect reusable parts to the Modelica
+Standard Library 4.1.0. SysML supplies typed interfaces and assembly topology, and
+the bound Modelica classes supply executable behavior.
 
 The cross-domain [systems engineering roles and views](docs/systems-engineering.md)
 support recursive specification, architecture and integration modeling through

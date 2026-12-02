@@ -1,5 +1,56 @@
 within ;
 package Elan8Tests "Circuits of the classes the Elan8 part definitions bind to, with the bound names, checked by check.py against references derived without a simulator"
+  model ThermalStepResponse
+    Modelica.Thermal.HeatTransfer.Sources.FixedHeatFlow heater(Q_flow=20);
+    Modelica.Thermal.HeatTransfer.Components.HeatCapacitor body(C=10, T(start=293.15, fixed=true));
+    Modelica.Thermal.HeatTransfer.Components.ThermalConductor link(G=2);
+    Modelica.Thermal.HeatTransfer.Sources.FixedTemperature ambient(T=293.15);
+    Modelica.Thermal.HeatTransfer.Sensors.TemperatureSensor thermometer;
+  equation
+    connect(heater.port, body.port);
+    connect(body.port, link.port_a);
+    connect(link.port_b, ambient.port);
+    connect(body.port, thermometer.port);
+    annotation(experiment(StopTime=20));
+  end ThermalStepResponse;
+
+  model ScalarStepResponse
+    Modelica.Blocks.Sources.Step command(height=2, startTime=1);
+    Modelica.Blocks.Math.Gain gain(k=3);
+    Modelica.Blocks.Continuous.FirstOrder plant(T=2);
+  equation
+    connect(command.y, gain.u);
+    connect(gain.y, plant.u);
+    annotation(experiment(StopTime=10));
+  end ScalarStepResponse;
+
+  model MagneticCircuit
+    Modelica.Magnetic.FluxTubes.Sources.ConstantMagneticPotentialDifference source(V_m=12);
+    Modelica.Magnetic.FluxTubes.Basic.ConstantReluctance load(R_m=1200);
+    Modelica.Magnetic.FluxTubes.Sensors.MagneticFluxSensor meter;
+    Modelica.Magnetic.FluxTubes.Basic.Ground reference;
+  equation
+    connect(source.port_p, meter.port_p);
+    connect(meter.port_n, load.port_p);
+    connect(load.port_n, source.port_n);
+    connect(source.port_n, reference.port);
+    annotation(experiment(StopTime=1));
+  end MagneticCircuit;
+
+  model AnalogSineResponse
+    Modelica.Electrical.Analog.Sources.SineVoltage source(V=4, f=2);
+    Modelica.Electrical.Analog.Basic.Conductor load(G=0.1);
+    Modelica.Electrical.Analog.Sensors.VoltageSensor meter;
+    Modelica.Electrical.Analog.Basic.Ground reference;
+  equation
+    connect(source.p, load.p);
+    connect(source.n, load.n);
+    connect(meter.p, load.p);
+    connect(meter.n, load.n);
+    connect(reference.p, source.n);
+    annotation(experiment(StopTime=1));
+  end AnalogSineResponse;
+
   model CellResistor "PrimaryCell under a constant 10 kOhm load"
     Elan8.Electronics.Power.PrimaryCell cell(nominalVoltage = 3.0, internalResistance = 15,
       nominalCapacity = 220e-3*3600, usableCapacityFactor = 0.8);

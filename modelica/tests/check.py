@@ -323,5 +323,27 @@ check("StepperSaturated", abs(saturated - sum(ref) / len(ref)), 1e-3, "mean torq
 check("StepperSaturated", 0.0 if saturated < 0.5 * unsaturated else 1.0, 0.5, "torque is less than half the unsaturated one (0 = yes)")
 check("StepperSaturated", 0.0 if all(abs(r["motor.voltageA"]) <= 24 + 1e-9 and abs(r["motor.voltageB"]) <= 24 + 1e-9 for r in rows) else 1.0, 0.5, "bridge voltages stay within the supply (0 = yes)")
 
+rows = load("ThermalStepResponse")
+check("ThermalStepResponse", max(
+    abs(row["thermometer.T"] - (293.15 + 10 * (1 - math.exp(-row["time"] / 5))))
+    for row in rows
+), 1e-5, "temperature after heat input [K]")
+
+rows = load("ScalarStepResponse")
+check("ScalarStepResponse", max(
+    abs(row["plant.y"] - 6 * (1 - math.exp(-max(0, row["time"] - 1) / 2)))
+    for row in rows
+), 1e-5, "first-order step response")
+
+rows = load("MagneticCircuit")
+check("MagneticCircuit", max(abs(row["meter.Phi"] - 12 / 1200) for row in rows),
+      1e-9, "flux through the reluctance [Wb]")
+
+rows = load("AnalogSineResponse")
+check("AnalogSineResponse", max(
+    abs(row["meter.v"] - 4 * math.sin(4 * math.pi * row["time"]))
+    for row in rows
+), 1e-7, "measured sinusoidal voltage [V]")
+
 print(f"{sum(results)}/{len(results)} checks pass")
 sys.exit(0 if all(results) else 1)

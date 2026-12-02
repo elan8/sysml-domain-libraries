@@ -1,4 +1,10 @@
 package Examples {
+    package Control {
+        public import ScalarControlResponse;
+    }
+    package Thermal {
+        public import ThermalResponse;
+    }
     package SystemsEngineering {
         public import RecursiveSystemExample;
     }

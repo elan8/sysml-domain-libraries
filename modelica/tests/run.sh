@@ -63,6 +63,10 @@ sim TorsionalOscillator 0.01
 sim TorqueSpinUp 0.01
 sim ForceDrivenMass 0.01
 sim CommandedLinearMotion 0.01
+sim ThermalStepResponse 0.05
+sim ScalarStepResponse 0.02
+sim MagneticCircuit 0.01
+sim AnalogSineResponse 0.01
 "$rumoca" sim "$repo/model/generic/physical-modeling/examples/mass-spring/models/MassSpring.mo" \
   -m Example.MassSpring "${tol[@]}" --dt 0.01 -o "$out/MassSpring.csv"
 

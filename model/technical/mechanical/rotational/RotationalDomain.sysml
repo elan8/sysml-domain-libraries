@@ -358,4 +358,53 @@ package Rotational {
         attribute rotationPerLength : RotationPerLengthValue;
     }
     // END GENERATED MECHANICS BINDINGS
+
+    part def TorsionalBacklash :> RotationalComponent {
+        doc /* Torsional spring and damper with an angular clearance zone. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Rotational.Components.ElastoBacklash";
+            parameters = ("stiffness=c", "damping=d", "backlashAngle=b", "restAngle=phi_rel0");
+            pins = ("sideA=flange_a", "sideB=flange_b");
+        }
+        attribute stiffness : RotationalStiffnessValue;
+        attribute damping : RotationalDampingValue;
+        attribute backlashAngle : AngularMeasureValue[0..1];
+        attribute restAngle : AngularMeasureValue[0..1];
+    }
+
+    part def CommandedShaftAngle :> MechanicalComponent {
+        doc /* Prescribes motion relative to fixed support using the MSL input filter. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Rotational.Sources.Position";
+            parameters = ("cutoffFrequency=f_crit");
+            pins = ("side=flange", "command=phi_ref");
+        }
+        port side : RotationalMechanicalPort;
+        port command : ~AngularPositionSignalPort;
+        attribute cutoffFrequency : FrequencyValue[0..1];
+    }
+
+    part def CommandedShaftSpeed :> MechanicalComponent {
+        doc /* Prescribes motion relative to fixed support using the MSL input filter. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Rotational.Sources.Speed";
+            parameters = ("cutoffFrequency=f_crit");
+            pins = ("side=flange", "command=w_ref");
+        }
+        port side : RotationalMechanicalPort;
+        port command : ~AngularVelocitySignalPort;
+        attribute cutoffFrequency : FrequencyValue[0..1];
+    }
+
+    part def SpeedSignedTorqueSource :> MechanicalComponent {
+        doc /* Torque changes sign with shaft speed using the MSL default regularization. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Rotational.Sources.SignTorque";
+            parameters = ("nominalTorque=tau_nominal", "transitionSpeed=w0");
+            pins = ("side=flange");
+        }
+        port side : RotationalMechanicalPort;
+        attribute nominalTorque : TorqueValue;
+        attribute transitionSpeed : AngularVelocityValue;
+    }
 }

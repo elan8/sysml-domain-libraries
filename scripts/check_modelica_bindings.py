@@ -42,11 +42,17 @@ ATTRIBUTE = re.compile(r"\battribute\s+(?::>>\s*)?(\w+)")
 PORT = re.compile(r"\bport\s+(\w+)")
 
 PARAMETER = re.compile(r"^\s*(?:final\s+)?parameter\s+([\w.]+)(\s*\([^;]*?\))?\s+(\w+)([^;]*);", re.M)
-PIN_TYPES = ("Pin", "PositivePin", "NegativePin", "Flange_a", "Flange_b", "RealInput", "RealOutput")
+PIN_TYPES = (
+    "Pin", "PositivePin", "NegativePin", "Flange_a", "Flange_b",
+    "HeatPort_a", "HeatPort_b", "PositiveMagneticPort", "NegativeMagneticPort",
+    "RealInput", "RealOutput",
+)
 VARIABLE = re.compile(
     r"^\s*(?:input\s+|output\s+)?((?:Modelica\.Units\.)?SI\.\w+|Real)(?:\s*\([^;]*?\))?\s+(\w+)\b[^;]*;", re.M
 )
-COMPONENT = re.compile(r"^\s*([\w.]+)\s+(\w+)\b[^;]*;", re.M)
+CONNECTOR = re.compile(
+    rf"^[ \t]*(?:\w+\.)*(?:{'|'.join(PIN_TYPES)})\s+(\w+)\b[^;]*;", re.M
+)
 EXTENDS = re.compile(r"^\s*extends\s+([\w.]+)", re.M)
 
 
@@ -170,7 +176,7 @@ class Modelica:
         end = re.search(rf"\bend\s+{re.escape(simple)}\s*;", text[start.end() :])
         declaration = text[start.end() : start.end() + end.start()] if end else text[start.end() :]
         declaration = re.sub(r"annotation\s*\(.*?\);", ";", declaration, flags=re.S)
-        return declaration.split("\nprotected")[0]
+        return re.split(r"^[ \t]*protected\b", declaration, maxsplit=1, flags=re.M)[0]
 
     def resolve(self, name: str, context: str) -> str | None:
         """Modelica name lookup: `name` in `context` and its enclosing packages, innermost first."""
@@ -233,10 +239,9 @@ def declared_pins(text: str) -> set[str]:
     """Pins declared in a class's text, leaving out conditional ones (`... if condition`),
     which are absent unless enabled."""
     pins = set()
-    for match in COMPONENT.finditer(text):
-        type_name, name = match.groups()
-        if type_name.split(".")[-1] in PIN_TYPES and not re.search(r"\bif\b", match.group(0)):
-            pins.add(name)
+    for match in CONNECTOR.finditer(text):
+        if not re.search(r"\bif\b", match.group(0)):
+            pins.add(match.group(1))
     return pins
 
 

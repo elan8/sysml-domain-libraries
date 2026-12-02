@@ -6,41 +6,27 @@ A part definition gets its physics from a Modelica class, named with
 Modelica Standard Library (MSL), at the version `package.mo` declares with `uses`; this directory holds the `Elan8` Modelica package
 for the few the MSL has no class for.
 
-| Part definition | Modelica class |
+| SysML package under `Elan8` | MSL 4.1.0 families |
 | --- | --- |
-| `Components::Resistor` | `Modelica.Electrical.Analog.Basic.Resistor` |
-| `Components::Capacitor` | `Modelica.Electrical.Analog.Basic.Capacitor` |
-| `Components::Inductor` | `Modelica.Electrical.Analog.Basic.Inductor` |
-| `Components::VoltageSource` | `Modelica.Electrical.Analog.Sources.ConstantVoltage` |
-| `Components::SignalControlledVoltageSource` | `Modelica.Electrical.Analog.Sources.SignalVoltage` |
-| `Components::StepVoltageSource` | `Modelica.Electrical.Analog.Sources.StepVoltage` |
-| `Components::CurrentSource` | `Modelica.Electrical.Analog.Sources.ConstantCurrent` |
-| `Components::CurrentSensor` | `Modelica.Electrical.Analog.Sensors.CurrentSensor` |
-| `Components::Ground` | `Modelica.Electrical.Analog.Basic.Ground` |
-| `Components::NpnTransistor` | `Modelica.Electrical.Analog.Semiconductors.NPN` |
-| `Components::PnpTransistor` | `Modelica.Electrical.Analog.Semiconductors.PNP` |
-| `Power::PrimaryCell` | `Elan8.Electronics.Power.PrimaryCell` (this directory) |
-| `Translational::Mass` | `Modelica.Mechanics.Translational.Components.Mass` |
-| `Translational::Spring` | `Modelica.Mechanics.Translational.Components.Spring` |
-| `Translational::Damper` | `Modelica.Mechanics.Translational.Components.Damper` |
-| `Translational::FixedSupport` | `Modelica.Mechanics.Translational.Components.Fixed` |
-| `Rotational::Inertia` | `Modelica.Mechanics.Rotational.Components.Inertia` |
-| `Rotational::TorsionalSpring` | `Modelica.Mechanics.Rotational.Components.Spring` |
-| `Rotational::TorsionalDamper` | `Modelica.Mechanics.Rotational.Components.Damper` |
-| `Rotational::RotationalFixedSupport` | `Modelica.Mechanics.Rotational.Components.Fixed` |
-| `Rotational::TorqueSource` | `Modelica.Mechanics.Rotational.Sources.ConstantTorque` |
-| `Rotational::ShaftSpeedSensor` | `Modelica.Mechanics.Rotational.Sensors.SpeedSensor` |
-| `Drivetrain::Gearbox` | `Modelica.Mechanics.Rotational.Components.IdealGear` |
-| `Drivetrain::RollingWheel` | `Modelica.Mechanics.Rotational.Components.IdealRollingWheel` |
-| `Actuation::BrushedDcMotor` | `Elan8.Electronics.Actuation.BrushedDcMotor` (this directory) |
-| `Actuation::RotationalElectromechanicalConverter` | `Modelica.Electrical.Analog.Basic.RotationalEMF` |
+| [`Control`](../model/technical/control/Control.sysml) | Scalar sources, arithmetic, continuous response and control, limits and delay |
+| [`Electronics::Components`](../model/technical/electronics/components/ElectronicComponentDomain.sysml) | Analog passives, controlled sources, waveform sources, meters and semiconductor models |
+| [`Magnetics`](../model/technical/magnetics/Magnetics.sysml) | Flux-tube sources, sensors, permeance, reluctance and electrical-to-magnetic conversion |
+| [`Mechanical::Rotational`](../model/technical/mechanical/rotational/RotationalDomain.sysml), [`Mechanical::Translational`](../model/technical/mechanical/translational/TranslationalDomain.sysml) and [`Mechanical::Drivetrain`](../model/technical/mechanical/drivetrain/DrivetrainDomain.sysml) | 1D motion sources, sensors, compliance, inertia and transmission |
+| [`Thermal`](../model/technical/thermal/Thermal.sysml) | Heat storage, conduction, convection, radiation, sources and sensors |
+
+The [scalar control example](../model/technical/control/examples/scalar-control-response/scalar-control-response.sysml)
+connects a step signal through a gain to a first-order plant. The
+[thermal example](../model/technical/thermal/examples/thermal-response/thermal-response.sysml)
+models the temperature response of a heated mass exchanging heat with ambient.
+For thermal heat-flow settings use the SysML standard library's `['J/s']` reference.
 
 The [DC motor drive](../model/technical/mechanical/examples/dc-motor-drive/README.md) composes
 the brushed motor, a step voltage source, a rotational load and two sensors in SysML.
 
 Specializations use their supertype's binding: a `TantalumCapacitor` is a
-`Modelica.Electrical.Analog.Basic.Capacitor`. Parts without a binding, such as `Diode`
-(whose ratings are not the MSL diode's parameters), are not simulated.
+`Modelica.Electrical.Analog.Basic.Capacitor`. The catalog type `Diode` carries
+ratings. Use `IdealDiode` or `ExponentialDiode` to select an electrical behavior,
+or `AvalancheZenerDiode` for the MSL reverse-breakdown model.
 
 `BrushedDcMotor` has its own class because the MSL's DC machine is a loss and thermal model whose
 parameters are a datasheet's nominal point, not the plain resistance, inductance, torque constant
@@ -109,7 +95,23 @@ and `UsersGuide`.
 
 An MSL class counts as covered when a reusable domain-library part binds directly
 to it and passes the binding check. The reference simulations exercise individual
-models separately.
+assemblies separately. The baseline pins 170 direct bindings across five MSL
+domains.
+
+Select new bindings when the component has a reusable engineering role and its
+interface can be represented with typed ports and parameter attributes. Use
+SysML's native states, actions and quantity library for state machines,
+operations and units. Keep Modelica package internals in Modelica. A binding
+must map the connectors exposed in its selected default configuration and
+supply the required parameters. Add the class to the baseline and use a
+reference simulation when introducing a new connector family or an important
+new composition.
+
+The remaining catalog includes several interfaces that need broader Run42
+support. Fluid networks need medium selection and stream semantics, polyphase
+circuits need connector arrays, and many digital and clocked blocks need
+non-Real signals. Conditional connectors and array-valued parameters also
+affect parts of the mechanics and thermal catalogs.
 
 CI checks every class listed in [the coverage baseline](tests/msl-coverage-baseline.txt).
 New bindings appear in the report automatically. Add a class to the baseline when

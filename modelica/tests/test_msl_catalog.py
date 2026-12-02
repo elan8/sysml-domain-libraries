@@ -1,4 +1,4 @@
-"""Check the MSL inventory against representative source declarations."""
+"""Check MSL inventory and binding lookup against representative declarations."""
 
 import sys
 import tempfile
@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from check_modelica_bindings import msl_catalog
+from check_modelica_bindings import Modelica, msl_catalog
 
 
 class CatalogTest(unittest.TestCase):
@@ -66,6 +66,36 @@ end Sources;
                     "Modelica.Electrical.Analog.Basic.Resistor",
                 },
             )
+
+
+class BindingInterfaceTest(unittest.TestCase):
+    def test_inherited_thermal_pins_after_public_section_marker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Network.mo").write_text(
+                """within Modelica;
+package Network
+  partial model TwoPort
+  public
+    Interfaces.HeatPort_a port_a;
+    Interfaces.HeatPort_b
+      port_b;
+  protected
+    Blocks.Interfaces.RealOutput internalSignal;
+  end TwoPort;
+
+  model Conductor
+    extends TwoPort;
+    parameter Real G;
+  end Conductor;
+end Network;
+""",
+                encoding="utf-8",
+            )
+            library = Modelica({"Modelica": root})
+            parameters, pins, _ = library.members("Modelica.Network.Conductor")
+            self.assertEqual(parameters, {"G": False})
+            self.assertEqual(pins, {"port_a", "port_b"})
 
 
 if __name__ == "__main__":

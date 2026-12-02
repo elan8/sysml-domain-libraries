@@ -333,4 +333,52 @@ package Translational {
         port command : ~LinearAccelerationSignalPort;
     }
     // END GENERATED MECHANICS BINDINGS
+
+    part def CompliantEndStop :> TranslationalComponent {
+        doc /* Spring and damper that engage when the relative displacement closes the gap. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Components.ElastoGap";
+            parameters = ("stiffness=c", "damping=d", "contactPosition=s_rel0");
+            pins = ("sideA=flange_a", "sideB=flange_b");
+        }
+        attribute stiffness : TranslationalStiffnessValue;
+        attribute damping : TranslationalDampingValue;
+        attribute contactPosition : LengthValue[0..1];
+    }
+
+    part def CommandedLinearPosition :> MechanicalComponent {
+        doc /* Prescribes motion relative to fixed support using the MSL input filter. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Sources.Position";
+            parameters = ("cutoffFrequency=f_crit");
+            pins = ("side=flange", "command=s_ref");
+        }
+        port side : TranslationalMechanicalPort;
+        port command : ~LinearPositionSignalPort;
+        attribute cutoffFrequency : FrequencyValue[0..1];
+    }
+
+    part def CommandedLinearSpeed :> MechanicalComponent {
+        doc /* Prescribes motion relative to fixed support using the MSL input filter. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Sources.Speed";
+            parameters = ("cutoffFrequency=f_crit");
+            pins = ("side=flange", "command=v_ref");
+        }
+        port side : TranslationalMechanicalPort;
+        port command : ~LinearVelocitySignalPort;
+        attribute cutoffFrequency : FrequencyValue[0..1];
+    }
+
+    part def SpeedSignedForceSource :> MechanicalComponent {
+        doc /* Force changes sign with linear speed using the MSL default regularization. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Sources.SignForce";
+            parameters = ("nominalForce=f_nominal", "transitionSpeed=v0");
+            pins = ("side=flange");
+        }
+        port side : TranslationalMechanicalPort;
+        attribute nominalForce : ForceValue;
+        attribute transitionSpeed : SpeedValue;
+    }
 }
