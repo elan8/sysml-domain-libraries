@@ -366,4 +366,199 @@ package Control {
         }
         attribute delay : DurationValue;
     }
+
+    port def DurationSignalPort {
+        out attribute duration : DurationValue;
+    }
+
+    part def HyperbolicSineBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Sinh";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+    }
+
+    part def HyperbolicCosineBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Cosh";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+    }
+
+    part def HyperbolicTangentBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Tanh";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+    }
+
+    part def FixedBasePowerBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Power";
+            parameters = ("baseValue=base");
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        attribute baseValue : Real[0..1];
+    }
+
+    part def FixedExponentPowerBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Exponentiation";
+            parameters = ("exponentValue=exponent");
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        attribute exponentValue : Real[0..1];
+    }
+
+    part def InverseCosineBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Acos";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        port inputSignal : ~RealSignalPort;
+        port outputSignal : AngleSignalPort;
+        attribute y : AngularMeasureValue;
+    }
+
+    part def InverseSineBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Asin";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        port inputSignal : ~RealSignalPort;
+        port outputSignal : AngleSignalPort;
+        attribute y : AngularMeasureValue;
+    }
+
+    part def InverseTangentBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Atan";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        port inputSignal : ~RealSignalPort;
+        port outputSignal : AngleSignalPort;
+        attribute y : AngularMeasureValue;
+    }
+
+    part def AngleWrapBlock {
+        doc /* Wraps the angle to the interval greater than minus pi and at most pi. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.WrapAngle";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        port inputSignal : ~AngleSignalPort;
+        port outputSignal : AngleSignalPort;
+        attribute y : AngularMeasureValue;
+    }
+
+    part def ThreeInputWeightedSumBlock :> BinaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Math.Add3";
+            parameters = ("gainA=k1", "gainB=k2", "gainC=k3");
+            pins = ("inputA=u1", "inputB=u2", "inputC=u3", "outputSignal=y");
+        }
+        port inputC : ~RealSignalPort;
+        attribute gainA : Real[0..1];
+        attribute gainB : Real[0..1];
+        attribute gainC : Real[0..1];
+    }
+
+    part def CommandedLimiterBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Nonlinear.VariableLimiter";
+            pins = ("inputSignal=u", "outputSignal=y", "upperLimitSignal=limit1", "lowerLimitSignal=limit2");
+        }
+        port upperLimitSignal : ~RealSignalPort;
+        port lowerLimitSignal : ~RealSignalPort;
+    }
+
+    part def SlewRateLimiterBlock :> UnaryScalarBlock {
+        doc /* The rising limit is positive and the falling limit is negative, in signal units per second. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Nonlinear.SlewRateLimiter";
+            parameters = ("risingRate=Rising", "fallingRate=Falling", "derivativeTime=Td");
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        attribute risingRate : Real[0..1];
+        attribute fallingRate : Real[0..1];
+        attribute derivativeTime : DurationValue[0..1];
+    }
+
+    part def CommandedDelayBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Nonlinear.VariableDelay";
+            parameters = ("maximumDelay=delayMax");
+            pins = ("inputSignal=u", "outputSignal=y", "delayCommand=delayTime");
+        }
+        port delayCommand : ~DurationSignalPort;
+        attribute maximumDelay : DurationValue;
+    }
+
+    part def RealPassThroughBlock :> UnaryScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Routing.RealPassThrough";
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+    }
+
+    part def LimitedIntegratorBlock :> UnaryScalarBlock {
+        doc /* Uses the MSL configuration without a reset or set input. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Continuous.LimIntegrator";
+            parameters = ("gain=k", "upperLimit=outMax", "lowerLimit=outMin", "initialOutput=y_start");
+            pins = ("inputSignal=u", "outputSignal=y");
+        }
+        attribute gain : Real[0..1];
+        attribute upperLimit : Real;
+        attribute lowerLimit : Real[0..1];
+        attribute initialOutput : Real[0..1];
+    }
+
+    part def LimitedPidController :> ScalarBlock {
+        doc /* PID with output limits and anti-windup in the MSL default configuration. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Continuous.LimPID";
+            parameters = (
+                "gain=k",
+                "integralTime=Ti",
+                "derivativeTime=Td",
+                "maximumOutput=yMax",
+                "minimumOutput=yMin"
+            );
+            pins = ("setpoint=u_s", "measurement=u_m", "outputSignal=y");
+        }
+        port setpoint : ~RealSignalPort;
+        port measurement : ~RealSignalPort;
+        attribute gain : Real[0..1];
+        attribute integralTime : DurationValue[0..1];
+        attribute derivativeTime : DurationValue[0..1];
+        attribute maximumOutput : Real;
+        attribute minimumOutput : Real[0..1];
+    }
+
+    part def DampedSineSignal :> ScalarBlock {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Sources.ExpSine";
+            parameters = ("frequency=f", "dampingCoefficient=damping");
+            pins = ("outputSignal=y");
+        }
+        attribute amplitude : Real[0..1];
+        attribute frequency : FrequencyValue;
+        attribute phase : AngularMeasureValue[0..1];
+        attribute dampingCoefficient : DampingCoefficientValue;
+        attribute offset : Real[0..1];
+        attribute startTime : DurationValue[0..1];
+    }
+
+    part def ContinuousClockSignal {
+        doc /* Reports time since startTime plus offset, holding offset before the start. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Blocks.Sources.ContinuousClock";
+            pins = ("outputSignal=y");
+        }
+        port outputSignal : DurationSignalPort;
+        attribute offset : DurationValue[0..1];
+        attribute startTime : DurationValue[0..1];
+        attribute y : DurationValue;
+    }
 }

@@ -67,6 +67,10 @@ sim ThermalStepResponse 0.05
 sim ScalarStepResponse 0.02
 sim MagneticCircuit 0.01
 sim AnalogSineResponse 0.01
+sim LimitedIntegratorResponse 0.01
+sim VoltageControlledSwitchResponse 0.01
+sim TranslationalEmfResponse 0.01
+sim RectangularFluxTubeResponse 0.01
 "$rumoca" sim "$repo/model/generic/physical-modeling/examples/mass-spring/models/MassSpring.mo" \
   -m Example.MassSpring "${tol[@]}" --dt 0.01 -o "$out/MassSpring.csv"
 

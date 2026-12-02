@@ -2,6 +2,7 @@ package Magnetics {
     private import Elan8::Core::PhysicalComponent;
     private import Elan8::Electronics::Interconnection::ElectricalTerminalPort;
     private import ISQ::*;
+    private import MeasurementReferences::DimensionOneValue;
     private import ScalarValues::Real;
 
     port def MagneticPort {
@@ -160,5 +161,135 @@ package Magnetics {
         }
         port signal : MagneticPotentialSignalPort;
         attribute V_m : MagnetomotiveForceValue;
+    }
+
+    abstract part def FixedGeometryFluxTube :> TwoPortMagneticComponent {
+        doc /* Uses the MSL default nonlinear permeability law and material record. */
+    }
+
+    part def MagneticCrossing :> PhysicalComponent {
+        doc /* Routes two independent magnetic branches across each other. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Basic.Crossing";
+            pins = ("positiveA=port_p1", "negativeA=port_n1", "positiveB=port_p2", "negativeB=port_n2");
+        }
+        port positiveA : MagneticPort;
+        port negativeA : MagneticPort;
+        port positiveB : MagneticPort;
+        port negativeB : MagneticPort;
+    }
+
+    part def FluxTubeEddyCurrentLoss :> TwoPortMagneticComponent {
+        doc /* Uses geometry and resistivity to calculate loss conductance in the default configuration. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Basic.EddyCurrent";
+            parameters = ("resistivity=rho", "currentPathLength=l", "currentPathArea=A");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute resistivity : ResistivityValue[0..1];
+        attribute currentPathLength : LengthValue[0..1];
+        attribute currentPathArea : AreaValue[0..1];
+    }
+
+    part def ElectromagneticConverterWithLeakage :> TwoPortMagneticComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Basic.ElectroMagneticConverterWithLeakageInductance";
+            parameters = (
+                "turns=N",
+                "leakagePathLength=L",
+                "leakageCrossSection=A",
+                "leakageRelativePermeability=mu_rel"
+            );
+            pins = (
+                "positiveMagnetic=port_p",
+                "negativeMagnetic=port_n",
+                "positiveElectrical=p",
+                "negativeElectrical=n"
+            );
+        }
+        port positiveElectrical : ElectricalTerminalPort;
+        port negativeElectrical : ElectricalTerminalPort;
+        attribute turns : Real;
+        attribute leakagePathLength : LengthValue[0..1];
+        attribute leakageCrossSection : AreaValue[0..1];
+        attribute leakageRelativePermeability : DimensionOneValue[0..1];
+    }
+
+    part def CoefficientDefinedFluxLeakage :> TwoPortMagneticComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Basic.LeakageWithCoefficient";
+            parameters = ("usefulFluxFraction=c_usefulFlux");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n", "usefulReluctanceSignal=R_mUsefulTot");
+        }
+        port usefulReluctanceSignal : ~ReluctanceSignalPort;
+        attribute usefulFluxFraction : DimensionOneValue;
+    }
+
+    part def UniformFluxTube :> FixedGeometryFluxTube {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Shapes.FixedShape.GenericFluxTube";
+            parameters = ("fluxPathLength=l", "crossSectionalArea=area");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute fluxPathLength : LengthValue[0..1];
+        attribute crossSectionalArea : AreaValue[0..1];
+    }
+
+    part def RectangularFluxTube :> FixedGeometryFluxTube {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Shapes.FixedShape.Cuboid";
+            parameters = ("fluxPathLength=l", "crossSectionWidth=a", "crossSectionHeight=b");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute fluxPathLength : LengthValue[0..1];
+        attribute crossSectionWidth : LengthValue[0..1];
+        attribute crossSectionHeight : LengthValue[0..1];
+    }
+
+    part def AxialHollowCylinderFluxTube :> FixedGeometryFluxTube {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Shapes.FixedShape.HollowCylinderAxialFlux";
+            parameters = ("axialLength=l", "innerRadius=r_i", "outerRadius=r_o", "sectorAngle=alpha");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute axialLength : LengthValue[0..1];
+        attribute innerRadius : LengthValue[0..1];
+        attribute outerRadius : LengthValue[0..1];
+        attribute sectorAngle : AngularMeasureValue[0..1];
+    }
+
+    part def CircumferentialHollowCylinderFluxTube :> FixedGeometryFluxTube {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Shapes.FixedShape.HollowCylinderCircumferentialFlux";
+            parameters = ("axialWidth=l", "innerRadius=r_i", "outerRadius=r_o", "sectorAngle=alpha");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute axialWidth : LengthValue[0..1];
+        attribute innerRadius : LengthValue[0..1];
+        attribute outerRadius : LengthValue[0..1];
+        attribute sectorAngle : AngularMeasureValue[0..1];
+    }
+
+    part def RadialHollowCylinderFluxTube :> FixedGeometryFluxTube {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Shapes.FixedShape.HollowCylinderRadialFlux";
+            parameters = ("axialWidth=l", "innerRadius=r_i", "outerRadius=r_o", "sectorAngle=alpha");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute axialWidth : LengthValue[0..1];
+        attribute innerRadius : LengthValue[0..1];
+        attribute outerRadius : LengthValue[0..1];
+        attribute sectorAngle : AngularMeasureValue[0..1];
+    }
+
+    part def ToroidalFluxTube :> FixedGeometryFluxTube {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Magnetic.FluxTubes.Shapes.FixedShape.Toroid";
+            parameters = ("meanRadius=r", "coreDiameter=d", "sectorAngle=alpha");
+            pins = ("positiveMagnetic=port_p", "negativeMagnetic=port_n");
+        }
+        attribute meanRadius : LengthValue[0..1];
+        attribute coreDiameter : LengthValue[0..1];
+        attribute sectorAngle : AngularMeasureValue[0..1];
     }
 }

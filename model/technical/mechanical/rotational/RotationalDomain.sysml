@@ -11,6 +11,7 @@ package Rotational {
     private import ISQ::*;
     private import MeasurementReferences::DimensionOneValue;
     private import Quantities::*;
+    private import ScalarValues::Real;
 
     attribute def RotationalStiffnessValue :> ScalarQuantityValue {
         doc /* Torque per unit twist, for example 1 [N * m / rad]. */
@@ -406,5 +407,26 @@ package Rotational {
         port side : RotationalMechanicalPort;
         attribute nominalTorque : TorqueValue;
         attribute transitionSpeed : AngularVelocityValue;
+    }
+
+    part def RotationalEddyCurrentBrake :> MechanicalComponent {
+        doc /* Applies a speed-dependent braking load with constant excitation and no external heat port. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Rotational.Sources.EddyCurrentTorque";
+            parameters = (
+                "peakTorque=tau_nominal",
+                "peakTorqueSpeed=w_nominal",
+                "referenceTemperature=TRef",
+                "temperatureCoefficient=alpha20",
+                "excitation=constantExcitation"
+            );
+            pins = ("side=flange");
+        }
+        port side : RotationalMechanicalPort;
+        attribute peakTorque : TorqueValue;
+        attribute peakTorqueSpeed : AngularVelocityValue;
+        attribute referenceTemperature : ThermodynamicTemperatureValue;
+        attribute temperatureCoefficient : ResistanceTemperatureCoefficientValue;
+        attribute excitation : Real[0..1];
     }
 }

@@ -2,6 +2,11 @@ package Mechanical {
     package Core {
         private import Elan8::Core::*;
         private import ISQ::*;
+        private import Quantities::ScalarQuantityValue;
+
+        attribute def ResistanceTemperatureCoefficientValue :> ScalarQuantityValue {
+            doc /* Fractional change in electrical resistance per kelvin of temperature change. */
+        }
 
         part def MechanicalComponent :> PhysicalComponent {
 

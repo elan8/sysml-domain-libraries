@@ -218,4 +218,23 @@ package Actuation {
     part def ThreePhaseServoDrive :> ThreePhaseMotorDriver {
         port feedback : ~QuadratureEncoderPort;
     }
+
+    attribute def ElectricalForceConstantValue :> ScalarQuantityValue {
+        doc /* Force per unit current, for example 10 [N/A]. */
+    }
+
+    part def TranslationalElectromechanicalConverter :> ElectronicsComponent {
+        doc /* Ideal conversion between electrical and linear mechanical power relative to a fixed support. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Basic.TranslationalEMF";
+            parameters = ("forceConstant=k");
+            pins = ("terminal1=p", "terminal2=n", "linearSide=flange");
+        }
+        port terminal1 : ElectricalTerminalPort;
+        port terminal2 : ElectricalTerminalPort;
+        port linearSide : TranslationalMechanicalPort;
+        attribute forceConstant : ElectricalForceConstantValue;
+        attribute i : ElectricCurrentValue;
+        attribute fElectrical : ForceValue;
+    }
 }

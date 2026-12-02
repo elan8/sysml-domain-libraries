@@ -10,7 +10,7 @@ for the few the MSL has no class for.
 | --- | --- |
 | [`Control`](../model/technical/control/Control.sysml) | Scalar sources, arithmetic, continuous response and control, limits and delay |
 | [`Electronics::Components`](../model/technical/electronics/components/ElectronicComponentDomain.sysml) | Analog passives, controlled sources, waveform sources, meters and semiconductor models |
-| [`Magnetics`](../model/technical/magnetics/Magnetics.sysml) | Flux-tube sources, sensors, permeance, reluctance and electrical-to-magnetic conversion |
+| [`Magnetics`](../model/technical/magnetics/Magnetics.sysml) | Fixed-geometry flux tubes, sources, sensors, permeance, reluctance and electrical-to-magnetic conversion |
 | [`Mechanical::Rotational`](../model/technical/mechanical/rotational/RotationalDomain.sysml), [`Mechanical::Translational`](../model/technical/mechanical/translational/TranslationalDomain.sysml) and [`Mechanical::Drivetrain`](../model/technical/mechanical/drivetrain/DrivetrainDomain.sysml) | 1D motion sources, sensors, compliance, inertia and transmission |
 | [`Thermal`](../model/technical/thermal/Thermal.sysml) | Heat storage, conduction, convection, radiation, sources and sensors |
 
@@ -22,6 +22,9 @@ For thermal heat-flow settings use the SysML standard library's `['J/s']` refere
 
 The [DC motor drive](../model/technical/mechanical/examples/dc-motor-drive/README.md) composes
 the brushed motor, a step voltage source, a rotational load and two sensors in SysML.
+The [linear converter example](../model/technical/mechanical/examples/translational-emf/translational-emf.sysml)
+connects an electrical source and resistor to a mechanical flange moving at a prescribed
+speed. The voltage drop across the converter is 6 V and the resulting force is 6 N.
 
 Specializations use their supertype's binding: a `TantalumCapacitor` is a
 `Modelica.Electrical.Analog.Basic.Capacitor`. The catalog type `Diode` carries
@@ -95,8 +98,8 @@ and `UsersGuide`.
 
 An MSL class counts as covered when a reusable domain-library part binds directly
 to it and passes the binding check. The reference simulations exercise individual
-assemblies separately. The baseline pins 170 direct bindings across five MSL
-domains.
+assemblies separately. The baseline pins the direct bindings across the five
+covered MSL domains.
 
 Select new bindings when the component has a reusable engineering role and its
 interface can be represented with typed ports and parameter attributes. Use
@@ -111,7 +114,10 @@ The remaining catalog includes several interfaces that need broader Run42
 support. Fluid networks need medium selection and stream semantics, polyphase
 circuits need connector arrays, and many digital and clocked blocks need
 non-Real signals. Conditional connectors and array-valued parameters also
-affect parts of the mechanics and thermal catalogs.
+affect parts of the mechanics and thermal catalogs. The fixed-geometry flux tubes
+use MSL's default nonlinear material record. Configurable material records need
+support for structured parameters. The analytic derivative block currently
+fails to flatten in pinned Rumoca 0.10.4.
 
 CI checks every class listed in [the coverage baseline](tests/msl-coverage-baseline.txt).
 New bindings appear in the report automatically. Add a class to the baseline when

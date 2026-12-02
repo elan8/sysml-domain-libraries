@@ -79,9 +79,12 @@ package Network
   public
     Interfaces.HeatPort_a port_a;
     Interfaces.HeatPort_b
-      port_b;
+      port_b "Flow is positive if heat enters this port";
+    Interfaces.HeatPort_b bypass if useBypass;
   protected
     Blocks.Interfaces.RealOutput internalSignal;
+  public
+    Blocks.Interfaces.RealOutput measured;
   end TwoPort;
 
   model Conductor
@@ -95,7 +98,39 @@ end Network;
             library = Modelica({"Modelica": root})
             parameters, pins, _ = library.members("Modelica.Network.Conductor")
             self.assertEqual(parameters, {"G": False})
-            self.assertEqual(pins, {"port_a", "port_b"})
+            self.assertEqual(pins, {"port_a", "port_b", "measured"})
+
+    def test_inheritance_ignores_same_named_enclosing_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("BaseClasses", "Shapes"):
+                (root / name).mkdir()
+            shape = root / "Shapes" / "FixedShape"
+            shape.mkdir()
+            (shape / "package.mo").write_text(
+                "within Modelica.Shapes;\npackage FixedShape\nend FixedShape;\n",
+                encoding="utf-8",
+            )
+            (shape / "Cuboid.mo").write_text(
+                """within Modelica.Shapes.FixedShape;
+model Cuboid
+  extends BaseClasses.FixedShape;
+end Cuboid;
+""",
+                encoding="utf-8",
+            )
+            (root / "BaseClasses" / "FixedShape.mo").write_text(
+                """within Modelica.BaseClasses;
+partial model FixedShape
+  Interfaces.PositiveMagneticPort port_p;
+  Interfaces.NegativeMagneticPort port_n;
+end FixedShape;
+""",
+                encoding="utf-8",
+            )
+            library = Modelica({"Modelica": root})
+            _, pins, _ = library.members("Modelica.Shapes.FixedShape.Cuboid")
+            self.assertEqual(pins, {"port_p", "port_n"})
 
 
 if __name__ == "__main__":

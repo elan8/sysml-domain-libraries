@@ -9,6 +9,7 @@ package Translational {
     private import Elan8::Mechanical::Interconnection::*;
     private import ISQ::*;
     private import Quantities::*;
+    private import ScalarValues::Real;
 
     attribute def TranslationalStiffnessValue :> ScalarQuantityValue {
         doc /* Force per unit extension, for example 100 [N / m]. ISQ has no stiffness quantity. */
@@ -380,5 +381,77 @@ package Translational {
         port side : TranslationalMechanicalPort;
         attribute nominalForce : ForceValue;
         attribute transitionSpeed : SpeedValue;
+    }
+
+    part def LinearEddyCurrentBrake :> MechanicalComponent {
+        doc /* Applies a speed-dependent braking load with constant excitation and no external heat port. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Sources.EddyCurrentForce";
+            parameters = (
+                "peakForce=f_nominal",
+                "peakForceSpeed=v_nominal",
+                "referenceTemperature=TRef",
+                "temperatureCoefficient=alpha20",
+                "excitation=constantExcitation"
+            );
+            pins = ("side=flange");
+        }
+        port side : TranslationalMechanicalPort;
+        attribute peakForce : ForceValue;
+        attribute peakForceSpeed : SpeedValue;
+        attribute referenceTemperature : ThermodynamicTemperatureValue;
+        attribute temperatureCoefficient : ResistanceTemperatureCoefficientValue;
+        attribute excitation : Real[0..1];
+    }
+
+    part def WheelRollingResistance :> MechanicalComponent {
+        doc /* Wheel rolling resistance for a constant load and road grade, expressed as rise over run. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Components.RollingResistance";
+            parameters = (
+                "wheelLoad=fWeight",
+                "rollingResistanceCoefficient=CrConstant",
+                "grade=inclinationConstant",
+                "transitionSpeed=v0"
+            );
+            pins = ("side=flange");
+        }
+        port side : TranslationalMechanicalPort;
+        attribute wheelLoad : ForceValue;
+        attribute rollingResistanceCoefficient : Real[0..1];
+        attribute grade : Real[0..1];
+        attribute transitionSpeed : SpeedValue[0..1];
+    }
+
+    part def LongitudinalVehicle :> MechanicalComponent {
+        doc /* Longitudinal vehicle with drag, rolling resistance and constant road grade. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Mechanics.Translational.Components.Vehicle";
+            parameters = (
+                "mass=m",
+                "drivetrainInertia=J",
+                "wheelRadius=R",
+                "frontalArea=A",
+                "dragCoefficient=Cd",
+                "airDensity=rho",
+                "windSpeed=vWindConstant",
+                "rollingResistanceCoefficient=CrConstant",
+                "grade=inclinationConstant"
+            );
+            pins = ("linearSide=flangeT", "drivetrain=flangeR");
+        }
+        port linearSide : TranslationalMechanicalPort;
+        port drivetrain : RotationalMechanicalPort;
+        attribute drivetrainInertia : MomentOfInertiaValue;
+        attribute wheelRadius : LengthValue;
+        attribute frontalArea : AreaValue;
+        attribute dragCoefficient : Real;
+        attribute airDensity : MassDensityValue[0..1];
+        attribute windSpeed : SpeedValue[0..1];
+        attribute rollingResistanceCoefficient : Real[0..1];
+        attribute grade : Real[0..1];
+        attribute s : LengthValue;
+        attribute v : SpeedValue;
+        attribute a : AccelerationValue;
     }
 }

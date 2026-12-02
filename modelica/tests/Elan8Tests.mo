@@ -1,5 +1,57 @@
 within ;
 package Elan8Tests "Circuits of the classes the Elan8 part definitions bind to, with the bound names, checked by check.py against references derived without a simulator"
+  model LimitedIntegratorResponse
+    Modelica.Blocks.Sources.Constant command(k=2);
+    Modelica.Blocks.Continuous.LimIntegrator integrator(k=0.5, outMax=0.75, y_start=0);
+  equation
+    connect(command.y, integrator.u);
+    annotation(experiment(StopTime=2));
+  end LimitedIntegratorResponse;
+
+  model VoltageControlledSwitchResponse
+    Modelica.Electrical.Analog.Sources.ConstantVoltage supply(V=10);
+    Modelica.Electrical.Analog.Sources.StepVoltage control(V=2, startTime=0.5);
+    Modelica.Electrical.Analog.Ideal.ControlledIdealClosingSwitch switchElement(level=1, Ron=0.1, Goff=0.01);
+    Modelica.Electrical.Analog.Basic.Resistor load(R=10);
+    Modelica.Electrical.Analog.Basic.Ground reference;
+  equation
+    connect(supply.p, switchElement.p);
+    connect(switchElement.n, load.p);
+    connect(load.n, reference.p);
+    connect(supply.n, reference.p);
+    connect(control.n, reference.p);
+    connect(control.p, switchElement.control);
+    annotation(experiment(StopTime=1));
+  end VoltageControlledSwitchResponse;
+
+  model TranslationalEmfResponse
+    Modelica.Electrical.Analog.Sources.ConstantVoltage supply(V=10);
+    Modelica.Electrical.Analog.Basic.Resistor resistor(R=2);
+    Modelica.Electrical.Analog.Basic.TranslationalEMF converter(k=3);
+    Modelica.Mechanics.Translational.Sources.ConstantSpeed speed(v_fixed=2);
+    Modelica.Electrical.Analog.Basic.Ground reference;
+  equation
+    connect(supply.p, resistor.p);
+    connect(resistor.n, converter.p);
+    connect(converter.n, reference.p);
+    connect(supply.n, reference.p);
+    connect(converter.flange, speed.flange);
+    annotation(experiment(StopTime=1));
+  end TranslationalEmfResponse;
+
+  model RectangularFluxTubeResponse
+    Modelica.Magnetic.FluxTubes.Sources.ConstantMagneticPotentialDifference source(V_m=5000);
+    Modelica.Magnetic.FluxTubes.Shapes.FixedShape.Cuboid tube(l=0.02, a=0.01, b=0.03);
+    Modelica.Magnetic.FluxTubes.Sensors.MagneticFluxSensor meter;
+    Modelica.Magnetic.FluxTubes.Basic.Ground reference;
+  equation
+    connect(source.port_p, meter.port_p);
+    connect(meter.port_n, tube.port_p);
+    connect(tube.port_n, source.port_n);
+    connect(source.port_n, reference.port);
+    annotation(experiment(StopTime=1));
+  end RectangularFluxTubeResponse;
+
   model ThermalStepResponse
     Modelica.Thermal.HeatTransfer.Sources.FixedHeatFlow heater(Q_flow=20);
     Modelica.Thermal.HeatTransfer.Components.HeatCapacitor body(C=10, T(start=293.15, fixed=true));

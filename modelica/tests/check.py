@@ -345,5 +345,33 @@ check("AnalogSineResponse", max(
     for row in rows
 ), 1e-7, "measured sinusoidal voltage [V]")
 
+rows = load("LimitedIntegratorResponse")
+check("LimitedIntegratorResponse", max(abs(row["integrator.y"] - min(row["time"], 0.75)) for row in rows),
+      1e-6, "integration up to the output limit")
+
+rows = load("VoltageControlledSwitchResponse")
+for label, samples, switch_resistance in (
+    ("open", [row for row in rows if row["time"] < 0.49], 1 / 0.01),
+    ("closed", [row for row in rows if row["time"] > 0.51], 0.1),
+):
+    check("VoltageControlledSwitchResponse", max(abs(row["load.i"] - 10 / (10 + switch_resistance)) for row in samples),
+          1e-8, f"{label} switch current [A]")
+
+rows = load("TranslationalEmfResponse")
+current = (10 - 3 * 2) / 2
+check("TranslationalEmfResponse", max(abs(row["converter.i"] - current) for row in rows),
+      1e-8, "current under back EMF [A]")
+check("TranslationalEmfResponse", max(abs(row["converter.fElectrical"] - 3 * current) for row in rows),
+      1e-8, "electrical force [N]")
+
+# With the default material, mu_r = 1 + B/(1 + 2*B) for positive B.
+# B = a*mu_r, where a is vacuum permeability times the applied field.
+rows = load("RectangularFluxTubeResponse")
+a = (4 * math.pi * 1e-7) * 5000 / 0.02
+b = 1 - 3 * a
+density = (-b + math.sqrt(b * b + 8 * a)) / 4
+check("RectangularFluxTubeResponse", max(abs(row["meter.Phi"] - density * 0.01 * 0.03) for row in rows),
+      1e-8, "flux through the default material [Wb]")
+
 print(f"{sum(results)}/{len(results)} checks pass")
 sys.exit(0 if all(results) else 1)

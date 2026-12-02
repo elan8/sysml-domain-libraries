@@ -19,6 +19,7 @@ package Examples {
         public import Composition;
         public import DcMotorDrive;
         public import ForceDrivenMass;
+        public import TranslationalEmfExample;
     }
     package PhysicalModeling {
         public import MassSpringSimulation;

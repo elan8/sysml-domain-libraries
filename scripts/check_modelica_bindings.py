@@ -54,6 +54,7 @@ CONNECTOR = re.compile(
     rf"^[ \t]*(?:\w+\.)*(?:{'|'.join(PIN_TYPES)})\s+(\w+)\b[^;]*;", re.M
 )
 EXTENDS = re.compile(r"^\s*extends\s+([\w.]+)", re.M)
+MSL_COMMENT_OR_STRING = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"', re.S)
 
 
 def body(text: str, start: int) -> str:
@@ -149,13 +150,19 @@ class Modelica:
             if (directory / part).is_dir():
                 directory = directory / part
                 continue
-            simple = parts[-1]
-            for candidate in [directory / f"{part}.mo", directory / "package.mo"]:
+            candidates = [
+                (directory / f"{part}.mo", parts[index:]),
+                (directory / "package.mo", parts[index - 1 :]),
+            ]
+            for candidate, declarations in candidates:
                 if candidate.is_file():
                     text = candidate.read_text(encoding="utf-8", errors="replace")
-                    declaration = self._declaration(text, simple)
-                    if declaration is not None:
-                        return declaration, ".".join(parts[:-1])
+                    for name in declarations:
+                        text = self._declaration_body(text, name)
+                        if text is None:
+                            break
+                    if text is not None:
+                        return self._public_declarations(text), ".".join(parts[:-1])
             return None
         package = directory / "package.mo"
         if package.is_file():
@@ -166,6 +173,11 @@ class Modelica:
 
     @staticmethod
     def _declaration(text: str, simple: str):
+        body = Modelica._declaration_body(text, simple)
+        return Modelica._public_declarations(body) if body is not None else None
+
+    @staticmethod
+    def _declaration_body(text: str, simple: str):
         start = re.search(
             rf"^\s*(?:partial\s+|encapsulated\s+|replaceable\s+)*(?:model|block|class|connector|record|package)\s+{re.escape(simple)}\b",
             text,
@@ -174,9 +186,12 @@ class Modelica:
         if not start:
             return None
         end = re.search(rf"\bend\s+{re.escape(simple)}\s*;", text[start.end() :])
-        declaration = text[start.end() : start.end() + end.start()] if end else text[start.end() :]
+        return text[start.end() : start.end() + end.start()] if end else text[start.end() :]
+
+    @staticmethod
+    def _public_declarations(declaration: str) -> str:
         declaration = re.sub(r"annotation\s*\(.*?\);", ";", declaration, flags=re.S)
-        return re.split(r"^[ \t]*protected\b", declaration, maxsplit=1, flags=re.M)[0]
+        return re.sub(r"^[ \t]*protected\b.*?(?=^[ \t]*public\b|\Z)", "", declaration, flags=re.M | re.S)
 
     def resolve(self, name: str, context: str) -> str | None:
         """Modelica name lookup: `name` in `context` and its enclosing packages, innermost first."""
@@ -238,6 +253,7 @@ def has_default(rest: str) -> bool:
 def declared_pins(text: str) -> set[str]:
     """Pins declared in a class's text, leaving out conditional ones (`... if condition`),
     which are absent unless enabled."""
+    text = MSL_COMMENT_OR_STRING.sub(lambda match: re.sub(r"[^\n]", " ", match[0]), text)
     pins = set()
     for match in CONNECTOR.finditer(text):
         if not re.search(r"\bif\b", match.group(0)):
@@ -288,7 +304,6 @@ def pairs(entries, kind, where, problems):
 
 
 MSL_EXCLUDED_PACKAGES = {"BaseClasses", "Examples", "Icons", "Interfaces", "Internal", "UsersGuide"}
-MSL_COMMENT_OR_STRING = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"', re.S)
 MSL_CLASS_EVENT = re.compile(
     r"^[ \t]*(?:"
     r"(?P<flags>(?:(?:encapsulated|partial|replaceable|final|redeclare|expandable|pure|impure)[ \t]+)*)"

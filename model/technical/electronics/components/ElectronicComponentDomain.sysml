@@ -671,4 +671,218 @@ package Components {
         attribute widthPercent : Real;
         attribute period : DurationValue;
     }
+
+    part def SmoothLimitedOperationalAmplifier :> BoardLevelElectronicComponent {
+        doc /* Finite open-loop gain with smooth limiting at the two rail potentials. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Basic.OpAmp";
+            parameters = ("openLoopGain=Slope");
+            pins = (
+                "noninvertingInput=in_p",
+                "invertingInput=in_n",
+                "outputTerminal=out",
+                "upperRail=VMax",
+                "lowerRail=VMin"
+            );
+        }
+        port noninvertingInput : ElectricalTerminalPort;
+        port invertingInput : ElectricalTerminalPort;
+        port outputTerminal : ElectricalTerminalPort;
+        port upperRail : ElectricalTerminalPort;
+        port lowerRail : ElectricalTerminalPort;
+        attribute openLoopGain : Real;
+    }
+
+    part def DetailedOperationalAmplifier :> BoardLevelElectronicComponent {
+        doc /* Includes input loading and offset, finite bandwidth and output limits. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Basic.OpAmpDetailed";
+            parameters = (
+                "differentialInputResistance=Rdm", "commonModeInputResistance=Rcm",
+                "inputCapacitance=Cin", "inputOffsetVoltage=Vos", "inputBiasCurrent=Ib",
+                "differentialGain=Avd0", "commonModeRejectionDecibels=CMRR",
+                "dominantPoleFrequency=fp1", "outputResistance=Rout",
+                "maximumSourceCurrent=Imaxso", "maximumSinkCurrent=Imaxsi"
+            );
+            pins = (
+                "noninvertingInput=p", "invertingInput=m", "outputTerminal=outp",
+                "positiveSupply=p_supply", "negativeSupply=m_supply"
+            );
+        }
+        port noninvertingInput : ElectricalTerminalPort;
+        port invertingInput : ElectricalTerminalPort;
+        port outputTerminal : ElectricalTerminalPort;
+        port positiveSupply : ElectricalTerminalPort;
+        port negativeSupply : ElectricalTerminalPort;
+        attribute differentialInputResistance : ResistanceValue[0..1];
+        attribute commonModeInputResistance : ResistanceValue[0..1];
+        attribute inputCapacitance : CapacitanceValue[0..1];
+        attribute inputOffsetVoltage : ElectricPotentialValue[0..1];
+        attribute inputBiasCurrent : ElectricCurrentValue[0..1];
+        attribute differentialGain : Real[0..1];
+        attribute commonModeRejectionDecibels : Real[0..1];
+        attribute dominantPoleFrequency : FrequencyValue[0..1];
+        attribute outputResistance : ResistanceValue[0..1];
+        attribute maximumSourceCurrent : ElectricCurrentValue[0..1];
+        attribute maximumSinkCurrent : ElectricCurrentValue[0..1];
+    }
+
+    part def IdealRailLimitedOperationalAmplifier :> BoardLevelElectronicComponent {
+        doc /* Ideal amplifier with output constrained by the two rail potentials. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Ideal.IdealOpAmpLimited";
+            pins = (
+                "noninvertingInput=in_p",
+                "invertingInput=in_n",
+                "outputTerminal=out",
+                "upperRail=VMax",
+                "lowerRail=VMin"
+            );
+        }
+        port noninvertingInput : ElectricalTerminalPort;
+        port invertingInput : ElectricalTerminalPort;
+        port outputTerminal : ElectricalTerminalPort;
+        port upperRail : ElectricalTerminalPort;
+        port lowerRail : ElectricalTerminalPort;
+    }
+
+    part def IdealDifferentialOperationalAmplifier :> BoardLevelElectronicComponent {
+        doc /* Ideal op amp with separate differential input and output pin pairs. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Ideal.IdealOpAmp";
+            pins = ("noninvertingInput=p1", "invertingInput=n1", "outputPositive=p2", "outputNegative=n2");
+        }
+        port noninvertingInput : ElectricalTerminalPort;
+        port invertingInput : ElectricalTerminalPort;
+        port outputPositive : ElectricalTerminalPort;
+        port outputNegative : ElectricalTerminalPort;
+    }
+
+    part def DualRailVoltageSource :> BoardLevelElectronicComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Sources.SupplyVoltage";
+            parameters = ("positiveVoltage=Vps", "negativeVoltage=Vns");
+            pins = ("positiveRail=pin_p", "negativeRail=pin_n", "referenceTerminal=ground");
+        }
+        port positiveRail : ElectricalTerminalPort;
+        port negativeRail : ElectricalTerminalPort;
+        port referenceTerminal : ElectricalTerminalPort;
+        attribute positiveVoltage : ElectricPotentialValue[0..1];
+        attribute negativeVoltage : ElectricPotentialValue[0..1];
+    }
+
+    part def VoltageControlledClosingSwitch :> TwoTerminalElectronicComponent {
+        doc /* Closes when the control potential exceeds the threshold. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Ideal.ControlledIdealClosingSwitch";
+            parameters = ("thresholdVoltage=level", "closedResistance=Ron", "openConductance=Goff");
+            pins = ("terminal1=p", "terminal2=n", "controlTerminal=control");
+        }
+        port controlTerminal : ElectricalTerminalPort;
+        attribute thresholdVoltage : ElectricPotentialValue[0..1];
+        attribute closedResistance : ResistanceValue[0..1];
+        attribute openConductance : ConductanceValue[0..1];
+    }
+
+    part def VoltageControlledOpeningSwitch :> TwoTerminalElectronicComponent {
+        doc /* Opens when the control potential exceeds the threshold. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Ideal.ControlledIdealOpeningSwitch";
+            parameters = ("thresholdVoltage=level", "closedResistance=Ron", "openConductance=Goff");
+            pins = ("terminal1=p", "terminal2=n", "controlTerminal=control");
+        }
+        port controlTerminal : ElectricalTerminalPort;
+        attribute thresholdVoltage : ElectricPotentialValue[0..1];
+        attribute closedResistance : ResistanceValue[0..1];
+        attribute openConductance : ConductanceValue[0..1];
+    }
+
+    part def VoltageControlledChangeoverSwitch :> BoardLevelElectronicComponent {
+        doc /* Selects the high throw when the control potential exceeds the threshold. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Ideal.ControlledIdealTwoWaySwitch";
+            parameters = ("thresholdVoltage=level", "closedResistance=Ron", "openConductance=Goff");
+            pins = ("commonTerminal=p", "lowThrow=n1", "highThrow=n2", "controlTerminal=control");
+        }
+        port commonTerminal : ElectricalTerminalPort;
+        port lowThrow : ElectricalTerminalPort;
+        port highThrow : ElectricalTerminalPort;
+        port controlTerminal : ElectricalTerminalPort;
+        attribute thresholdVoltage : ElectricPotentialValue[0..1];
+        attribute closedResistance : ResistanceValue[0..1];
+        attribute openConductance : ConductanceValue[0..1];
+    }
+
+    part def VoltageControlledCrossoverSwitch :> BoardLevelElectronicComponent {
+        doc /* Crosses the two paths when the control potential exceeds the threshold. */
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Ideal.ControlledIdealIntermediateSwitch";
+            parameters = ("thresholdVoltage=level", "closedResistance=Ron", "openConductance=Goff");
+            pins = ("inputA=p1", "inputB=p2", "outputA=n1", "outputB=n2", "controlTerminal=control");
+        }
+        port inputA : ElectricalTerminalPort;
+        port inputB : ElectricalTerminalPort;
+        port outputA : ElectricalTerminalPort;
+        port outputB : ElectricalTerminalPort;
+        port controlTerminal : ElectricalTerminalPort;
+        attribute thresholdVoltage : ElectricPotentialValue[0..1];
+        attribute closedResistance : ResistanceValue[0..1];
+        attribute openConductance : ConductanceValue[0..1];
+    }
+
+    part def DampedSineVoltageSource :> TwoTerminalElectronicComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Sources.ExpSineVoltage";
+            parameters = ("amplitude=V", "frequency=f", "dampingCoefficient=damping");
+            pins = ("terminal1=p", "terminal2=n");
+        }
+        attribute amplitude : ElectricPotentialValue;
+        attribute frequency : FrequencyValue;
+        attribute phase : AngularMeasureValue[0..1];
+        attribute dampingCoefficient : DampingCoefficientValue;
+        attribute startTime : DurationValue[0..1];
+        attribute offset : ElectricPotentialValue[0..1];
+    }
+
+    part def ExponentialPulseVoltageSource :> TwoTerminalElectronicComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Sources.ExponentialsVoltage";
+            parameters = ("amplitude=vMax", "riseTimeConstant=riseTimeConst", "fallTimeConstant=fallTimeConst");
+            pins = ("terminal1=p", "terminal2=n");
+        }
+        attribute amplitude : ElectricPotentialValue;
+        attribute riseTime : DurationValue;
+        attribute riseTimeConstant : DurationValue;
+        attribute fallTimeConstant : DurationValue;
+        attribute startTime : DurationValue[0..1];
+        attribute offset : ElectricPotentialValue[0..1];
+    }
+
+    part def DampedSineCurrentSource :> TwoTerminalElectronicComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Sources.ExpSineCurrent";
+            parameters = ("amplitude=I", "frequency=f", "dampingCoefficient=damping");
+            pins = ("terminal1=p", "terminal2=n");
+        }
+        attribute amplitude : ElectricCurrentValue;
+        attribute frequency : FrequencyValue;
+        attribute phase : AngularMeasureValue[0..1];
+        attribute dampingCoefficient : DampingCoefficientValue;
+        attribute startTime : DurationValue[0..1];
+        attribute offset : ElectricCurrentValue[0..1];
+    }
+
+    part def ExponentialPulseCurrentSource :> TwoTerminalElectronicComponent {
+        @Elan8::PhysicalModeling::ModelicaModel {
+            className = "Modelica.Electrical.Analog.Sources.ExponentialsCurrent";
+            parameters = ("amplitude=iMax", "riseTimeConstant=riseTimeConst", "fallTimeConstant=fallTimeConst");
+            pins = ("terminal1=p", "terminal2=n");
+        }
+        attribute amplitude : ElectricCurrentValue;
+        attribute riseTime : DurationValue;
+        attribute riseTimeConstant : DurationValue;
+        attribute fallTimeConstant : DurationValue;
+        attribute startTime : DurationValue[0..1];
+        attribute offset : ElectricCurrentValue[0..1];
+    }
 }
