@@ -2,6 +2,7 @@ package Documents {
     doc /* Reusable document composition metadata, exported as Elan8::Documents.
          * Document views compose sections in authored order; consumers interpret the metadata. */
 
+    private import Base::Anything;
     private import ScalarValues::String;
     private import ScalarValues::Natural;
 
@@ -46,40 +47,68 @@ package Documents {
         attribute depth : Natural [0..1];
     }
 
+    enum def TablePreset {
+        enum requirements;
+        enum verificationMatrix;
+    }
+
+    enum def ColumnSource {
+        enum shortId;
+        enum name;
+        enum qualifiedName;
+        enum elementKind;
+        enum text;
+        enum types;
+        enum owner;
+        enum satisfiedBy;
+        enum verifiedBy;
+        enum verifies;
+        enum derivedFrom;
+        enum derives;
+        enum original;
+        enum derivedRequirements;
+        enum verdict;
+        enum verdictTime;
+        enum verdictState;
+        enum verdictCharge;
+        enum verdictDetail;
+    }
+
+    enum def ColumnRelation {
+        enum types;
+        enum owner;
+        enum satisfiedBy;
+        enum verifiedBy;
+        enum verifies;
+        enum derivedFrom;
+        enum derives;
+        enum original;
+        enum derivedRequirements;
+    }
+
+    enum def SortDirection {
+        enum ascending;
+        enum descending;
+    }
+
     metadata def Table {
-        doc /* Presents the elements the annotated section exposes as a table, one row for each
-             * element. `columns` lists the columns, separated by commas, each as `Title = content`
-             * or as the content alone. The content is one of:
-             *
-             *   id, name, qualified-name, kind, text, type, owner
-             *   satisfied-by, verified-by, derived-from, derives   (for a requirement)
-             *   verifies                                           (for a verification case)
-             *   original, derived                                  (for a derivation connection)
-             *   .feature or .feature.feature   the value of a feature of the element
-             *   @Metadata.feature              a value of a metadata annotation of the element
-             *   relation / content             the content for each element a relation names,
-             *                                  e.g. `verified-by / @VerificationMethod.kind`
-             *   verdict, verdict-time, verdict-state, verdict-charge, verdict-detail
-             *                                  a record in the file `verdicts` names, matched by
-             *                                  the element's qualified name. The file is a JSON
-             *                                  list written by a run. A missing file or a case
-             *                                  with no record is not a pass. A record from an
-             *                                  unlicensed development build says so.
-             *
-             * `kind` keeps only elements of that kind (`"requirement"`, `"part"`,
-             * `"connection"`, `"part def"`, ...). `sort` names the content to order the rows by;
-             * without it, rows are in the order the elements are written in the model.
-             * `verdicts` is a path, relative to this annotation and inside the workspace, of
-             * that JSON file. */
-        attribute columns : String;
-        attribute kind : String [0..1];
-        attribute sort : String [0..1];
+        doc /* Presents the elements selected by this view. A preset supplies the columns.
+             * For a custom table, annotate the same view with one Column per output column.
+             * verdicts is a run result JSON path relative to the annotation, inside the workspace. */
+        attribute preset : TablePreset [0..1];
         attribute caption : String [0..1];
         attribute verdicts : String [0..1];
     }
 
-    metadata def RequirementTable {
-        doc /* Presents the requirements the annotated section exposes as a table: identifier,
-             * name, text, and the elements satisfying each requirement. Consumers may render this preset as a requirement table. */
+    metadata def Column {
+        doc /* One column of the annotated view's table, in authored order. Supply one of source,
+             * modelFeature or metadataFeature. An optional through relationship selects targets
+             * before reading the cell. At most one column may set the row sort order. */
+        attribute title : String [0..1];
+        attribute source : ColumnSource [0..1];
+        ref modelFeature : Anything [0..1];
+        ref metadataFeature : Anything [0..1];
+        attribute through : ColumnRelation [0..1];
+        attribute sort : SortDirection [0..1];
     }
 }
