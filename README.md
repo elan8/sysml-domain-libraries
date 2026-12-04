@@ -11,6 +11,13 @@ support recursive specification, architecture and integration modeling through
 `Elan8::SystemsEngineering`, with four reusable filtered GeneralView specializations.
 This source addition is not yet a published release.
 
+The [discrete-event vocabulary](model/generic/discrete-events/DiscreteEvents.sysml)
+defines resource occupancy, finite FIFO waiting, fixed-duration services, service
+handoffs, scheduled arrivals and an inclusive scenario cutoff for process simulation.
+It also defines a batch-capacity profile for paired preparation, a timed transfer,
+downstream capacity reservations, campaign transitions, and completion-triggered
+interruptions with held and replacement lots.
+
 What belongs in these libraries, and how tools use them, is set out in [docs/library-design.md](docs/library-design.md).
 
 The [document composition vocabulary](docs/documents.md), exported as
