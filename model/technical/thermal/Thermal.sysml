@@ -7,13 +7,18 @@ package Thermal {
         attribute heatFlow : PowerValue;
     }
 
+    port def HeatFlowSignalPort {
+        out attribute heatFlow : PowerValue;
+    }
+
     part def HeatSource {
         doc /* Prescribed heat flow in watts. Positive input adds heat to the connected system. */
         @Elan8::PhysicalModeling::ModelicaModel {
             className = "Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow";
-            pins = ("heat=port");
+            pins = ("heat=port", "command=Q_flow");
         }
         port heat : HeatPort;
+        port command : ~HeatFlowSignalPort;
     }
 
     part def HeatCapacity {
