@@ -34,6 +34,15 @@ for the few the MSL has no class for.
 | `Drivetrain::RollingWheel` | `Modelica.Mechanics.Rotational.Components.IdealRollingWheel` |
 | `Actuation::BrushedDcMotor` | `Elan8.Electronics.Actuation.BrushedDcMotor` (this directory) |
 | `Actuation::RotationalElectromechanicalConverter` | `Modelica.Electrical.Analog.Basic.RotationalEMF` |
+| `Thermal::HeatSource` | `Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow` |
+| `Thermal::HeatCapacity` | `Modelica.Thermal.HeatTransfer.Components.HeatCapacitor` |
+| `Thermal::HeatConductor` | `Modelica.Thermal.HeatTransfer.Components.ThermalConductor` |
+| `Thermal::FixedTemperature` | `Modelica.Thermal.HeatTransfer.Sources.FixedTemperature` |
+
+The [lumped-heating example](../model/technical/thermal/examples/lumped-heating/lumped-heating.sysml)
+connects the four thermal parts. Run its `check_reference.py` with the path to
+a licensed Run42 executable to compare the temperature against the
+constant-power solution.
 
 The [DC motor drive](../model/technical/mechanical/examples/dc-motor-drive/README.md) composes
 the brushed motor, a step voltage source, a rotational load and two sensors in SysML.
