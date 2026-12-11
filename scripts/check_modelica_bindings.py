@@ -42,11 +42,14 @@ ATTRIBUTE = re.compile(r"\battribute\s+(?::>>\s*)?(\w+)")
 PORT = re.compile(r"\bport\s+(\w+)")
 
 PARAMETER = re.compile(r"^\s*(?:final\s+)?parameter\s+([\w.]+)(\s*\([^;]*?\))?\s+(\w+)([^;]*);", re.M)
-PIN_TYPES = ("Pin", "PositivePin", "NegativePin", "Flange_a", "Flange_b", "RealInput", "RealOutput")
+PIN_TYPES = (
+    "Pin", "PositivePin", "NegativePin", "Flange_a", "Flange_b", "RealInput", "RealOutput",
+    "HeatPort_a", "HeatPort_b",
+)
 VARIABLE = re.compile(
     r"^\s*(?:input\s+|output\s+)?((?:Modelica\.Units\.)?SI\.\w+|Real)(?:\s*\([^;]*?\))?\s+(\w+)\b[^;]*;", re.M
 )
-COMPONENT = re.compile(r"^\s*([\w.]+)\s+(\w+)\b[^;]*;", re.M)
+COMPONENT = re.compile(r"^[ \t]*(?!public\b)([\w.]+)\s+(\w+)\b[^;]*;", re.M)
 EXTENDS = re.compile(r"^\s*extends\s+([\w.]+)", re.M)
 
 
