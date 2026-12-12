@@ -86,6 +86,51 @@ package PhysicalModeling {
         attribute resourceUri : String;
     }
 
+    metadata def SampledController {
+        doc /*
+         * Declares the clock and context for a sampled controller interface.
+         * Annotate the simulation scenario, the controller behavior owning the
+         * controller state, and the verification case, in that order. The
+         * simulation samples inputs on this clock and holds the outputs
+         * between ticks. An implementation mapping supplies any latency and
+         * associates the model features with that implementation's interface.
+         */
+        attribute samplePeriod : DurationValue;
+    }
+
+    metadata def ControllerInput {
+        doc /*
+         * Declares a signal read by the controller. Annotate the simulation
+         * scenario and one of its output features, in that order. The
+         * feature's type defines the quantity or logical value. The optional
+         * unit identifies the numeric representation at the controller
+         * interface, for example "K" for a temperature measurement.
+         */
+        attribute unit : String[0..1];
+    }
+
+    metadata def ControllerOutput {
+        doc /*
+         * Declares a signal driven by the controller. Annotate the simulation
+         * scenario and the controller behavior's output feature, in that
+         * order. The feature's type defines the quantity or logical value.
+         * The optional unit identifies the numeric representation at the
+         * controller interface, for example "W" for a power command.
+         */
+        attribute unit : String[0..1];
+    }
+
+    metadata def PlantObservation {
+        doc /*
+         * Binds a controller behavior feature used as verification evidence
+         * to a signal from the external plant. Annotate the simulation
+         * scenario and the receiving feature, in that order. The optional
+         * unit identifies the plant signal's numeric representation.
+         */
+        attribute variableName : String;
+        attribute unit : String[0..1];
+    }
+
     attribute def SolverSelection {
         doc /*
          * Integrator for a Modelica model or an FMI Model Exchange FMU.
