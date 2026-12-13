@@ -13,6 +13,8 @@ package PhysicalModeling {
      */
 
     private import ScalarValues::*;
+    private import MeasurementReferences::MeasurementUnit;
+    private import Quantities::ScalarQuantityValue;
     private import ISQ::*;
     private import SI::*;
     private import Parts::*;
@@ -84,6 +86,50 @@ package PhysicalModeling {
          * of a single constant value.
          */
         attribute resourceUri : String;
+    }
+
+    metadata def SampledController {
+        doc /*
+         * Declares the clock and context for a sampled controller interface.
+         * Annotate the simulation scenario, the controller behavior owning the
+         * controller state, and the verification case, in that order. The
+         * simulation samples inputs on this clock and holds the outputs
+         * between ticks. An implementation mapping supplies any latency and
+         * associates the model features with that implementation's interface.
+         */
+        attribute samplePeriod : DurationValue;
+    }
+
+    metadata def ControllerInput {
+        doc /*
+         * Declares a signal read by the controller. Annotate the simulation
+         * scenario and one of its output features, in that order. The
+         * feature's type defines what the signal is: a quantity value is a
+         * continuous (analog) signal, a Boolean a logical (digital) one, an
+         * enumeration or Integer a discrete code. The optional unit is the
+         * measurement unit of the numeric representation at the controller
+         * interface, for example `unit = K;` for a temperature measurement.
+         * The optional minimum and maximum give the range the controller
+         * receives, for example `minimum = 273.15 [K];`.
+         */
+        attribute unit : MeasurementUnit[0..1];
+        attribute minimum : ScalarQuantityValue[0..1];
+        attribute maximum : ScalarQuantityValue[0..1];
+    }
+
+    metadata def ControllerOutput {
+        doc /*
+         * Declares a signal driven by the controller. Annotate the simulation
+         * scenario and the controller behavior's output feature, in that
+         * order. The feature's type defines what the signal is, as for
+         * ControllerInput. The optional unit is the measurement unit of the
+         * numeric representation at the controller interface, for example
+         * `unit = W;` for a power command, and the optional minimum and
+         * maximum give the range the controller drives.
+         */
+        attribute unit : MeasurementUnit[0..1];
+        attribute minimum : ScalarQuantityValue[0..1];
+        attribute maximum : ScalarQuantityValue[0..1];
     }
 
     attribute def SolverSelection {
