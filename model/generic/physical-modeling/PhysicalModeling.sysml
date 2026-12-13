@@ -13,6 +13,8 @@ package PhysicalModeling {
      */
 
     private import ScalarValues::*;
+    private import MeasurementReferences::MeasurementUnit;
+    private import Quantities::ScalarQuantityValue;
     private import ISQ::*;
     private import SI::*;
     private import Parts::*;
@@ -102,33 +104,32 @@ package PhysicalModeling {
         doc /*
          * Declares a signal read by the controller. Annotate the simulation
          * scenario and one of its output features, in that order. The
-         * feature's type defines the quantity or logical value. The optional
-         * unit identifies the numeric representation at the controller
-         * interface, for example "K" for a temperature measurement.
+         * feature's type defines what the signal is: a quantity value is a
+         * continuous (analog) signal, a Boolean a logical (digital) one, an
+         * enumeration or Integer a discrete code. The optional unit is the
+         * measurement unit of the numeric representation at the controller
+         * interface, for example `unit = K;` for a temperature measurement.
+         * The optional minimum and maximum give the range the controller
+         * receives, for example `minimum = 273.15 [K];`.
          */
-        attribute unit : String[0..1];
+        attribute unit : MeasurementUnit[0..1];
+        attribute minimum : ScalarQuantityValue[0..1];
+        attribute maximum : ScalarQuantityValue[0..1];
     }
 
     metadata def ControllerOutput {
         doc /*
          * Declares a signal driven by the controller. Annotate the simulation
          * scenario and the controller behavior's output feature, in that
-         * order. The feature's type defines the quantity or logical value.
-         * The optional unit identifies the numeric representation at the
-         * controller interface, for example "W" for a power command.
+         * order. The feature's type defines what the signal is, as for
+         * ControllerInput. The optional unit is the measurement unit of the
+         * numeric representation at the controller interface, for example
+         * `unit = W;` for a power command, and the optional minimum and
+         * maximum give the range the controller drives.
          */
-        attribute unit : String[0..1];
-    }
-
-    metadata def PlantObservation {
-        doc /*
-         * Binds a controller behavior feature used as verification evidence
-         * to a signal from the external plant. Annotate the simulation
-         * scenario and the receiving feature, in that order. The optional
-         * unit identifies the plant signal's numeric representation.
-         */
-        attribute variableName : String;
-        attribute unit : String[0..1];
+        attribute unit : MeasurementUnit[0..1];
+        attribute minimum : ScalarQuantityValue[0..1];
+        attribute maximum : ScalarQuantityValue[0..1];
     }
 
     attribute def SolverSelection {
