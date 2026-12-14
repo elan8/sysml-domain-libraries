@@ -72,6 +72,7 @@ package Documents {
         enum verdictState;
         enum verdictCharge;
         enum verdictDetail;
+        enum verdictSampling;
     }
 
     enum def ColumnRelation {
